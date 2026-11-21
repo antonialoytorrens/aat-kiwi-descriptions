@@ -13,7 +13,7 @@
   <packages type="image" profiles="minix-neox8h_debian">
     <package name="linux-image-m8x"/>
     <package name="u-boot-tools"/>
-    <!-- Firmware is included in bsp repository -->
+    <!-- Firmware is included under bsp/ -->
     <!-- Extra firmware (possible USB-WiFi/BT) -->
     <package name="firmware-linux"/>
     <package name="firmware-realtek"/>

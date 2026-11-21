@@ -1,0 +1,26 @@
+#!/bin/bash
+# Kernel postinst hook (run-parts, arg1=kernel version): rebuilds uInitrd
+# and uEnv.ini's kver whenever linux-image installs/upgrades a kernel.
+set -eu -o pipefail
+
+kver="${1:?kernel version required}"
+boot_dir=/boot
+
+if [ ! -f "$boot_dir/initrd.img-$kver" ]; then
+    echo "zz-minix-uinitrd: $boot_dir/initrd.img-$kver not found, skipping" >&2
+    exit 0
+fi
+
+echo "zz-minix-uinitrd: building uInitrd for kernel $kver..."
+mkimage -A arm -O linux -T ramdisk -a 0x0 -e 0x0 \
+    -n "initrd.img-$kver" \
+    -d "$boot_dir/initrd.img-$kver" \
+    "$boot_dir/uInitrd-$kver"
+
+# Keep uEnv.ini's kver in sync with the kernel that was actually installed.
+sed -i "s/^kver=.*/kver=$kver/" "$boot_dir/uEnv.ini"
+
+# Shorten uImage-*/uInitrd-* to uIm-*/uIn-* (legacy S8xx u-boot filename limit).
+bash "$boot_dir/shorten-filenames.sh"
+
+exit 0

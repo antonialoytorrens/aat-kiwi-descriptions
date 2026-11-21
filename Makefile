@@ -27,12 +27,12 @@ SERVICE  := aat-kiwi-builder
 
 # File listing
 XML_FILES := $(shell find . \( -path "./$(BUILD_DIR)" -o -path "./bsp" \) -prune -o \( -name "*.xml" -o -name "*.xml.in" \) -print)
-SHELL_SCRIPTS := config.sh.in post_bootstrap.sh.in pre_disk_sync.sh scripts/finalize_image.sh scripts/fetch_bsp.sh scripts/apply_bsp.sh scripts/lint_profile_order.sh
+SHELL_SCRIPTS := config.sh.in post_bootstrap.sh.in pre_disk_sync.sh scripts/finalize_image.sh scripts/apply_bsp.sh scripts/lint_profile_order.sh
 
 # Docker-wrapped equivalents of the host-direct targets below, e.g. docker-pc-x86_64
-DOCKER_TARGETS := $(addprefix docker-,$(PLATFORMS) lint format clean bsp-pull)
+DOCKER_TARGETS := $(addprefix docker-,$(PLATFORMS) lint format clean)
 
-.PHONY: all clean help lint format bsp-pull docker-build docker-shell docker-down $(PLATFORMS) $(DOCKER_TARGETS)
+.PHONY: all clean help lint format docker-build docker-shell docker-down $(PLATFORMS) $(DOCKER_TARGETS)
 
 all: help
 
@@ -66,13 +66,12 @@ help:
 	@echo "  clean          - Remove build directory"
 	@echo "  lint           - Lint XML descriptions (xmllint) and shell scripts (shellcheck)"
 	@echo "  format         - Reformat XML descriptions (xmllint --format) and shell scripts (shfmt -w) in place"
-	@echo "  bsp-pull       - Fetch/update device-specific tweaks (on demand; not run automatically)"
 	@echo ""
 	@echo "Docker targets (isolated builds via docker compose):"
 	@echo "  docker-build       - Build (or rebuild) the builder image"
 	@echo "  docker-shell       - Open an interactive shell in the builder container"
 	@echo "  docker-down        - Remove containers and the kiwi package-cache volume"
-	@echo "  docker-<target>    - Run <target> (a platform, lint, format, clean, or bsp-pull) inside the container"
+	@echo "  docker-<target>    - Run <target> (a platform, lint, format, or clean) inside the container"
 	@echo ""
 	@echo "  Foreign-arch platforms (e.g. minix-neox8h, odroid-u3, asus-tf101) run"
 	@echo "  the builder container itself under QEMU emulation, matching the"
@@ -83,10 +82,6 @@ help:
 clean:
 	$(SU) rm -rf /var/cache/kiwi/*
 	$(SU) rm -rf $(BUILD_DIR)
-
-# Board Support Packaging (can be empty for specific platforms)
-bsp-pull:
-	@scripts/fetch_bsp.sh --repo $(BSP_REPO) --branch $(BSP_BRANCH)
 
 # Build targets: make <platform> DISTRO=<distro> TIER=<workstation|server> [RELEASE=<release>] [LOCALE=<locale>] [TIMEZONE=<timezone>] [KEYTABLE=<keytable>] [USERNAME=<username>] [PASSWORD=<password>]
 $(PLATFORMS):
@@ -169,7 +164,7 @@ docker-shell:
 docker-down:
 	$(COMPOSE) down -v
 
-# Docker-wrapped equivalents: make docker-<platform|lint|format|clean|bsp-pull>
+# Docker-wrapped equivalents: make docker-<platform|lint|format|clean>
 $(DOCKER_TARGETS):
 	@target=$(@:docker-%=%); \
 	arch=$$(grep "name=\"$$target\"" includes/profiles.xml | grep -o 'arch="[^"]*"' | cut -d'"' -f2); \

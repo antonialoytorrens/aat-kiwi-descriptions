@@ -9,7 +9,7 @@ tweaking configurations directly unless you know what you are doing. Take a look
 
 *bsp* folder is a board support packaging folder: it stores tweaks that some software may need in order to work well with
 the machine in question. Upstreaming configurations should be the norm, but sometimes this configuration may not be upstreamable,
-hence putting in here. I recommend running `make bsp-pull` periodically.
+hence putting in here.
 
 ## Build
 
@@ -33,8 +33,8 @@ See `build/<platform>_<distro>-<release>-<arch>-<tier>_<version>.img.xz` (or `.i
 - `platforms/*.xml`: per-device settings and packages
 - `preferences/`, `repositories/`, `users/`: distro-wide config, package sources, default account
 - `includes/profiles.xml`: how platform, distro, and tier combine
-- `bsp/`: device overlay files, fetch updates via `make bsp-pull`
-- `scripts/`: build helpers (fetch/apply BSP, finalize image, lint profile order)
+- `bsp/`: device overlay files (versioned in this repository)
+- `scripts/`: build helpers (apply BSP, finalize image, lint profile order)
 - `config.xml.in`, `config.sh.in`, `post_bootstrap.sh.in`, `pre_disk_sync.sh`: image description and chroot scripts (`.in` files are mangled by `Makefile` before use)
 - `docker-compose.yml`, `Dockerfile`: builder container definition
 
