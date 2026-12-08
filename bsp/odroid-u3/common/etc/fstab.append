@@ -1,0 +1,2 @@
+# filesystem is in sdcard
+tmpfs  /tmp  tmpfs  defaults,noatime  0 0
