@@ -5,7 +5,6 @@
     <package name="curl"/>
     <package name="fastfetch"/>
     <package name="git"/>
-    <package name="hw-probe"/>
     <package name="iputils-ping"/>
     <package name="lm-sensors"/>
     <package name="monitorix"/>
